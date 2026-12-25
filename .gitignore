@@ -1,0 +1,23 @@
+# runtime save data (created on first launch)
+data/
+
+# launcher browser profile
+chrome-profile/
+
+# port-check temp file
+_portcheck.txt
+
+# cutscene build intermediates (the deliverable intro.mp4 lives in static/textures/)
+static/cutscene/
+
+# build logs
+tools/*.log
+*.log
+
+# coder agent artifacts
+.qwen/
+WORKSPACE_SKELETON.md
+
+# python
+__pycache__/
+*.pyc

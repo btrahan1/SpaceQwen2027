@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPACE QWEN 2027</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="scanlines"></div>
+
+<!-- ============ TITLE SCREEN ============ -->
+<div id="title-screen" class="screen">
+  <div class="title-box">
+    <div class="title-sub">// DEEP RANGE TRADING COMMAND //</div>
+    <h1 class="title-main">SPACE&nbsp;QWEN&nbsp;<span class="amber">2027</span></h1>
+    <div class="title-tag">Trade &middot; Fly &middot; Prosper among the stars</div>
+    <div class="title-buttons">
+      <button id="btn-continue" class="btn btn-big hidden">CONTINUE</button>
+      <button id="btn-newgame" class="btn btn-big btn-amber">NEW GAME</button>
+      <button id="btn-intro" class="btn btn-big">&#9654; INTRO</button>
+    </div>
+    <div id="newgame-panel" class="panel hidden">
+      <label class="lbl" for="inp-name">COMMANDER NAME</label>
+      <input id="inp-name" maxlength="24" placeholder="e.g. Nova Reyes" autocomplete="off">
+      <button id="btn-launch" class="btn btn-amber">LAUNCH &#9656;</button>
+      <div id="newgame-err" class="err hidden"></div>
+    </div>
+    <div class="title-foot">v1.0 &middot; United Stars Cartography Guild</div>
+  </div>
+</div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div id="hud-top" class="hud-panel">
+    <div class="hud-item"><span class="hud-k">CMDR</span> <span id="hud-name">—</span></div>
+    <div class="hud-item"><span class="hud-k">CR</span> <span id="hud-credits" class="amber">0</span></div>
+    <div class="hud-item"><span class="hud-k">NET</span> <span id="hud-networth">0</span></div>
+    <div class="hud-item"><span class="hud-k">SHIP</span> <span id="hud-ship">—</span></div>
+    <div class="hud-item"><span class="hud-k">CARGO</span> <span id="hud-cargo">0/0</span></div>
+    <div class="hud-item"><span class="hud-k">FUEL</span> <span id="hud-fuel">0</span></div>
+    <div class="hud-item"><span class="hud-k">LOC</span> <span id="hud-loc">—</span></div>
+    <div class="hud-item"><span class="hud-k">SEC</span> <span id="hud-sec">—</span></div>
+  </div>
+  <div id="hud-msg"></div>
+</div>
+
+<!-- ============ STAR MAP ============ -->
+<div id="map-screen" class="screen hidden">
+  <div class="map-wrap">
+    <div class="map-head">
+      <div class="map-title">GALACTIC CHART <span class="dim">// SECTOR QWEN-7</span></div>
+      <div class="map-hint">CLICK A SYSTEM &rarr; SELECT PORT &rarr; SET COURSE</div>
+      <button id="btn-backport" class="btn btn-sm">&#8617; RETURN TO PORT</button>
+    </div>
+    <div id="map-canvas-wrap">
+      <canvas id="starmap"></canvas>
+      <div id="map-tooltip" class="panel hidden"></div>
+      <div id="port-panel" class="panel hidden">
+        <div class="pp-head">
+          <div>
+            <div id="pp-system" class="pp-system">—</div>
+            <div id="pp-port" class="pp-port">—</div>
+          </div>
+          <button id="pp-close" class="btn btn-sm">&times;</button>
+        </div>
+        <div id="pp-ports" class="pp-ports"></div>
+        <div class="pp-info">
+          <div><span class="hud-k">DIST</span> <span id="pp-dist">—</span> ly</div>
+          <div><span class="hud-k">FLIGHT</span> <span id="pp-time">—</span></div>
+          <div><span class="hud-k">BURN</span> <span id="pp-fuel">—</span> fuel</div>
+        </div>
+        <button id="pp-course" class="btn btn-amber btn-big">&#9656; SET COURSE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FLIGHT OVERLAY ============ -->
+<div id="flight-overlay" class="hidden">
+  <div id="flight-info">
+    <div id="flight-route">—</div>
+    <div id="flight-progress"><div id="flight-bar"></div></div>
+  </div>
+  <button id="btn-skip" class="btn">SKIP &#9656;&#9656;</button>
+</div>
+
+<!-- ============ PORT VIEW ============ -->
+<div id="port-screen" class="screen hidden">
+  <div class="port-wrap">
+    <div class="port-head">
+      <div>
+        <div id="port-title" class="port-title">—</div>
+        <div id="port-sub" class="port-sub">—</div>
+      </div>
+      <div class="port-head-btns">
+        <button id="btn-freefly" class="btn btn-amber">&#128640; LAUNCH</button>
+        <button id="btn-refuel" class="btn btn-sm">&#9981; REFUEL</button>
+        <button id="btn-map" class="btn">&#9737; STAR MAP</button>
+        <button id="btn-savequit" class="btn btn-sm">SAVE &amp; EXIT</button>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" data-tab="market">MARKET</button>
+      <button class="tab" data-tab="missions">MISSIONS</button>
+      <button class="tab" data-tab="shipyard">SHIPYARD</button>
+      <button class="tab" data-tab="upgrades">UPGRADES</button>
+      <button class="tab" data-tab="status">STATUS</button>
+    </div>
+    <div id="tab-market" class="tab-body"></div>
+    <div id="tab-missions" class="tab-body hidden"></div>
+    <div id="tab-shipyard" class="tab-body hidden"></div>
+    <div id="tab-upgrades" class="tab-body hidden"></div>
+    <div id="tab-status" class="tab-body hidden"></div>
+  </div>
+</div>
+
+<div id="freefly-hud" class="hidden">
+  <canvas id="ff-minimap" width="190" height="190"></canvas>
+  <div id="ff-controls">W/S THROTTLE &nbsp;&middot;&nbsp; A/D TURN &nbsp;&middot;&nbsp; &#8593;/&#8595; CLIMB/DIVE &nbsp;&middot;&nbsp; SHIFT BOOST &nbsp;&middot;&nbsp; DRAG MOUSE TO LOOK AROUND &nbsp;&middot;&nbsp; CLICK MINIMAP TO FLY</div>
+  <div id="ff-throttle"><div id="ff-throttle-fill"></div></div>
+  <button id="btn-dock" class="btn btn-amber hidden">&#8617; DOCK AT STATION</button>
+  <button id="btn-freefly-exit" class="btn btn-sm">&#10005; EXIT FREE FLIGHT</button>
+</div>
+
+<div id="intro-overlay" class="hidden">
+  <video id="intro-video" playsinline></video>
+  <button id="btn-intro-skip" class="btn btn-sm">SKIP &#9656;</button>
+</div>
+
+<div id="fatal" class="hidden"></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/scene3d.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
